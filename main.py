@@ -3,6 +3,7 @@ from counters import criar_contadores
 from tela_inicial import tela_inicial
 from tela_escolha_personagens import tela_personagem
 from tela_escolha_mapas import tela_mapas
+from tela_loja import tela_loja
 
 pygame.init()
 pygame.mixer.init()
@@ -21,6 +22,9 @@ colecionaveis = criar_contadores()
 jogador1 = None
 jogador2 = None
 mapa_escolhido = None
+
+#guarda as skins que serao compradas:
+skins_compradas = []
 
 while tela_atual != "sair":
     if tela_atual == "inicial":
@@ -54,5 +58,10 @@ while tela_atual != "sair":
 
     elif tela_atual == "loja":
         """ATENÇÃO AQUI FICARÁ A TELA DA LOJA, DE COMPRAR AS SKINS COM OS COLECIONAVEIS"""
+        resposta = tela_loja(tela, colecionaveis, skins_compradas)
+        if resposta == "sair":
+            tela_atual = "sair"
+        elif resposta == "voltar":
+            tela_atual = "inicial"
 
 pygame.quit()
