@@ -5,6 +5,7 @@ CONTROLES_JOGADOR_1 = {
     "esquerda": pygame.K_a,
     "direita": pygame.K_d,
     "baixo": pygame.K_s,
+    "chute": pygame.K_e,
 }
 
 CONTROLES_JOGADOR_2 = {
@@ -12,6 +13,7 @@ CONTROLES_JOGADOR_2 = {
     "esquerda": pygame.K_LEFT,
     "direita": pygame.K_RIGHT,
     "baixo": pygame.K_DOWN,
+    "chute": pygame.K_m,
 }
 
 def carregar_personagem(arquivo, altura, virar, alpha_minimo=1):
