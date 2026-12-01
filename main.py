@@ -32,7 +32,7 @@ while tela_atual != "sair":
 
     elif tela_atual == "jogar":
         """ATENÇÃO AQUI FICARÁ A TELA DE SELECIONAR OS PERSONAGENS QUE APARECERA DEPOIS DE CLICAR EM JOGAR"""
-        resposta, personagens = tela_personagem(tela)
+        resposta, personagens = tela_personagem(tela, skins_compradas)
         if resposta == "sair":
             tela_atual = "sair"
         elif resposta == "voltar":
