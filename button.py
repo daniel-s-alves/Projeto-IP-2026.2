@@ -48,3 +48,59 @@ def desenhar_botao_dourado(tela, botao, mouse, texto):
     pygame.draw.rect(tela, cor, botao, border_radius=15)
     pygame.draw.rect(tela, azul_escuro, botao, 5, border_radius=15)
     tela.blit(texto, texto.get_rect(center=botao.center))
+
+#---------botoes loja------------
+branco = (255, 255, 255)
+preto_borda = (30, 30, 45)
+vermelho = (220, 40, 50)
+vermelho_escuro = (170, 25, 35)
+verde = (60, 190, 80)
+verde_hover = (40, 150, 60)
+verde_sombra = (30, 110, 45)
+cinza_botao = (150, 150, 155)
+cinza_botao_sombra = (95, 95, 100)
+
+def criar_botoes_loja(largura, altura):
+    """Retorna os botoes voltar, fechar e comprar e a area do card grande (popup)"""
+    botao_voltar = pygame.Rect(30, 24, 80, 80)
+
+    area_popup = pygame.Rect(0, 0, 412, 682)
+    area_popup.midtop = (largura // 2, 98)
+
+    botao_fechar = pygame.Rect(0, 0, 48, 48)
+    botao_fechar.center = (area_popup.right - 4, area_popup.top + 6)
+
+    botao_comprar = pygame.Rect(0, 0, 320, 78)
+    botao_comprar.center = (largura // 2, area_popup.top + 621)
+
+    return botao_voltar, botao_fechar, botao_comprar, area_popup
+
+def desenhar_botao_fechar(tela, botao, mouse):
+    #bolinha vermelha com um X branco (fica mais escura com o mouse em cima)
+    if botao.collidepoint(mouse):
+        cor = vermelho_escuro
+    else:
+        cor = vermelho
+    x = botao.centerx
+    y = botao.centery
+    pygame.draw.circle(tela, cor, botao.center, 24)
+    pygame.draw.circle(tela, branco, botao.center, 24, 3)
+    pygame.draw.line(tela, branco, (x - 9, y - 9), (x + 9, y + 9), 5)
+    pygame.draw.line(tela, branco, (x - 9, y + 9), (x + 9, y - 9), 5)
+
+def desenhar_botao_comprar(tela, botao, mouse, texto, ativo):
+    #verde se da pra comprar, cinza se nao da (o texto ja vem pronto)
+    if ativo:
+        if botao.collidepoint(mouse):
+            cor = verde_hover
+        else:
+            cor = verde
+        cor_sombra = verde_sombra
+    else:
+        cor = cinza_botao
+        cor_sombra = cinza_botao_sombra
+
+    pygame.draw.rect(tela, cor_sombra, botao.move(0, 6), border_radius=18)
+    pygame.draw.rect(tela, cor, botao, border_radius=18)
+    pygame.draw.rect(tela, preto_borda, botao, 5, border_radius=18)
+    tela.blit(texto, texto.get_rect(center=botao.center))

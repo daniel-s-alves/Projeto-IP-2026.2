@@ -4,6 +4,7 @@ from tela_inicial import tela_inicial
 from tela_escolha_personagens import tela_personagem
 from tela_escolha_mapas import tela_mapas
 from tela_partida import tela_partida
+from tela_loja import tela_loja
 
 pygame.init()
 pygame.mixer.init()
@@ -23,13 +24,16 @@ jogador1 = None
 jogador2 = None
 mapa_escolhido = None
 
+#guarda as skins que serao compradas:
+skins_compradas = []
+
 while tela_atual != "sair":
     if tela_atual == "inicial":
         tela_atual = tela_inicial(tela)
 
     elif tela_atual == "jogar":
         """ATENÇÃO AQUI FICARÁ A TELA DE SELECIONAR OS PERSONAGENS QUE APARECERA DEPOIS DE CLICAR EM JOGAR"""
-        resposta, personagens = tela_personagem(tela)
+        resposta, personagens = tela_personagem(tela, skins_compradas)
         if resposta == "sair":
             tela_atual = "sair"
         elif resposta == "voltar":
@@ -55,5 +59,10 @@ while tela_atual != "sair":
 
     elif tela_atual == "loja":
         """ATENÇÃO AQUI FICARÁ A TELA DA LOJA, DE COMPRAR AS SKINS COM OS COLECIONAVEIS"""
+        resposta = tela_loja(tela, colecionaveis, skins_compradas)
+        if resposta == "sair":
+            tela_atual = "sair"
+        elif resposta == "voltar":
+            tela_atual = "inicial"
 
 pygame.quit()

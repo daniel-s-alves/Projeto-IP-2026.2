@@ -142,6 +142,167 @@ def desenhar_carta_mapa(tela, carta, escolhido, mouse):
     pygame.draw.rect(tela, azul_escuro, carta["rotulo"], 4, border_radius=15)
     tela.blit(carta["texto"], carta["texto"].get_rect(center=carta["rotulo"].center))
 
+#--------------FUNCOES LOJA-----------------
+#cores que serao utilizadas na loja
+azul_noite = (25, 28, 60)
+preto_borda = (30, 30, 45)
+verde_texto = (30, 140, 60)
+vermelho_texto = (200, 40, 40)
+cinza_texto = (120, 120, 130)
+
+#colecionaveis que existem no jogo (mesmos nomes do counters.py)
+tipos_colecionaveis = ["lata_de_pitu", "redbull", "luva_de_boxe"]
+
+#serve para personagens e colecionaveis: corta o espaço vazio e cabe dentro da caixa
+def carregar_imagem_caixa(caminho, largura_caixa, altura_caixa):
+    imagem = pygame.image.load(caminho).convert_alpha()
+    imagem = imagem.subsurface(imagem.get_bounding_rect(128)).copy()
+
+    proporcao = min(largura_caixa / imagem.get_width(), altura_caixa / imagem.get_height())
+    nova_largura = int(imagem.get_width() * proporcao)
+    nova_altura = int(imagem.get_height() * proporcao)
+    return pygame.transform.smoothscale(imagem, (nova_largura, nova_altura))
+
+def criar_texto_contorno(texto, fonte, cor, cor_contorno, espessura):
+    texto_cor = fonte.render(texto, True, cor)
+    texto_contorno = fonte.render(texto, True, cor_contorno)
+
+    #desenha o texto do contorno do texto "loja de skins"
+    imagem = pygame.Surface((texto_cor.get_width() + espessura * 2, texto_cor.get_height() + espessura * 2), pygame.SRCALPHA)
+    for x in range(espessura * 2 + 1):
+        for y in range(espessura * 2 + 1):
+            imagem.blit(texto_contorno, (x, y))
+    imagem.blit(texto_cor, (espessura, espessura))
+    return imagem
+
+def pode_comprar(custo, contadores):
+    #so pode comprar se tiver todos os colecionaveis do custo
+    for tipo, quantidade in custo:
+        if contadores[tipo] < quantidade:
+            return False
+    return True
+
+def comprar_skin(custo, contadores):
+    #tira do contador o que a skin custou
+    for tipo, quantidade in custo:
+        contadores[tipo] = contadores[tipo] - quantidade
+
+def desenhar_custos(superficie, custo, icones, fonte, centro_x, centro_y, espaco):
+    #desenha os custos lado a lado (icone + numero), centralizados em centro_x
+    textos = []
+    largura_total = espaco * (len(custo) - 1)
+    for tipo, quantidade in custo:
+        texto = fonte.render(str(quantidade), True, preto_borda)
+        textos.append(texto)
+        largura_total = largura_total + icones[tipo].get_width() + 4 + texto.get_width()
+
+    x = centro_x - largura_total // 2
+    for numero in range(len(custo)):
+        icone = icones[custo[numero][0]]
+        superficie.blit(icone, icone.get_rect(midleft=(x, centro_y)))
+        x = x + icone.get_width() + 4
+        superficie.blit(textos[numero], textos[numero].get_rect(midleft=(x, centro_y)))
+        x = x + textos[numero].get_width() + espaco
+
+#monta o que sera exibido na tela o card com o personagem e o preço de cada skin
+def montar_card(fundo_card, largura, altura, id_skin, nome, fonte_nome):
+    #usa a imagem do fundo do card (528x868) em qualquer tamanho e coloca o personagem e o nome
+    fator_x = largura / 528
+    fator_y = altura / 868
+    card = pygame.transform.smoothscale(fundo_card, (largura, altura))
+
+    #carrega os personagens
+    personagem = carregar_imagem_caixa("personagens/" + id_skin + ".png", int(420 * fator_x), int(390 * fator_y))
+    card.blit(personagem, personagem.get_rect(midbottom=(largura // 2, int(446 * fator_y))))
+
+    texto_nome = fonte_nome.render(nome, True, preto_borda)
+    card.blit(texto_nome, texto_nome.get_rect(center=(largura // 2, int(534 * fator_y))))
+    return card
+
+#a "carta" guarda as informacoes de cada skin: imagem do card, versao escura, area do mouse...
+def criar_carta_skin(numero, id_skin, nome, custo, comprada, fundo_card, fontes, icones):
+    #primeira linha com 5 cards e segunda com 4 (centralizados)
+    if numero < 5:
+        area = pygame.Rect(60 + 237 * numero, 122, 214, 296)
+    else:
+        area = pygame.Rect(178 + 237 * (numero - 5), 446, 214, 296)
+
+    #card pequeno e card grande (o que abre ao clicar)
+    imagem = montar_card(fundo_card, 214, 296, id_skin, nome, fontes["nome_carta"])
+    imagem_popup = montar_card(fundo_card, 412, 682, id_skin, nome, fontes["nome_popup"])
+
+    #custos (ou "COMPRADA") no card pequeno
+    if comprada:
+        texto = fontes["custo_carta"].render("COMPRADA", True, verde_texto)
+        imagem.blit(texto, texto.get_rect(center=(107, 249)))
+    else:
+        desenhar_custos(imagem, custo, icones, fontes["custo_carta"], 107, 249, 10)
+
+    #versao mais escura do card (usada quando o mouse esta em cima)
+    imagem_escura = imagem.copy()
+    imagem_escura.fill((170, 170, 170), special_flags=pygame.BLEND_RGB_MULT)
+
+    #informacoes de cada carta de cada personagem
+    carta = {
+        "id": id_skin,
+        "nome": nome,
+        "custo": custo,
+        "imagem": imagem,
+        "imagem_escura": imagem_escura,
+        "imagem_popup": imagem_popup,
+        "area": area,
+    }
+    return carta
+
+#desenha como aparecera a skin quando o mouse assar por cima, clara se nao passar por cima, escura se passar por cima
+def desenhar_carta_skin(tela, carta, mouse):
+    if carta["area"].collidepoint(mouse):
+        tela.blit(carta["imagem_escura"], carta["area"])
+    else:
+        tela.blit(carta["imagem"], carta["area"])
+
+#iremos utilizar para desenhar os contadores no canto duperior direito
+def desenhar_contadores(tela, contadores, icones, fonte):
+    #os tres contadores do canto superior direito
+    for numero in range(len(tipos_colecionaveis)):
+        tipo = tipos_colecionaveis[numero]
+        x = 838 + 144 * numero
+        pilula = pygame.Rect(x, 26, 131, 59)
+        pygame.draw.rect(tela, azul_noite, pilula, border_radius=30)
+        pygame.draw.rect(tela, cinza_claro, pilula, 3, border_radius=30)
+
+        tela.blit(icones[tipo], icones[tipo].get_rect(center=(x + 33, 56)))
+        texto = fonte.render(str(contadores[tipo]), True, branco)
+        tela.blit(texto, texto.get_rect(center=(x + 92, 56)))
+
+def criar_fundo_borrado(tela):
+    #tira uma "foto" da tela, borra (diminui e aumenta de novo) e escurece
+    largura = tela.get_width()
+    altura = tela.get_height()
+    pequena = pygame.transform.smoothscale(tela.copy(), (largura // 10, altura // 10))
+    borrada = pygame.transform.smoothscale(pequena, (largura, altura))
+    borrada.fill((130, 130, 130), special_flags=pygame.BLEND_RGB_MULT)
+    return borrada
+
+def desenhar_popup_skin(tela, area, carta, comprada, pode, fontes, icones):
+    #card grande que aparece quando clica em uma skin
+    tela.blit(carta["imagem_popup"], area)
+
+    #aviso em cima dos custos
+    if comprada:
+        aviso = "JÁ COMPRADA"
+        cor = verde_texto
+    elif not pode:
+        aviso = "COLECIONÁVEIS INSUFICIENTES"
+        cor = vermelho_texto
+    else:
+        aviso = "CUSTO"
+        cor = cinza_texto
+    texto_aviso = fontes["aviso"].render(aviso, True, cor)
+    tela.blit(texto_aviso, texto_aviso.get_rect(center=(area.centerx, area.y + 482)))
+
+    desenhar_custos(tela, carta["custo"], icones, fontes["custo_popup"], area.centerx, area.y + 534, 24)
+
 #---------------SOM------------------
 musica_ligada = True
 VOLUME_MUSICA = 0.5

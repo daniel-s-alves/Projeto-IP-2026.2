@@ -55,7 +55,7 @@ nomes_na_tela = {
     "papai_noel": "Papai Noel",
 }
 
-def tela_personagem(tela):
+def tela_personagem(tela, skins_compradas):
     largura = tela.get_width()
     altura = tela.get_height()
     relogio = pygame.time.Clock()
@@ -97,6 +97,8 @@ def tela_personagem(tela):
     for numero in range(len(lista_personagens)):
         nome = lista_personagens[numero][0]
         bloqueado = lista_personagens[numero][1]
+        if nome in skins_compradas:     #skin comprada na loja fica desbloqueada
+            bloqueado = False
         parte_de_cima = lista_personagens[numero][2]
 
         # Posição: 7 por linha para ficar centralizado na tela
