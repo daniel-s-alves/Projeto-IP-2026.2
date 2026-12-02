@@ -319,3 +319,62 @@ def alternar_musica():
     global musica_ligada
     musica_ligada = not musica_ligada
     aplicar_volume()
+
+def parar_musica():
+    #para a musica de fundo quando inicia a partida
+    pygame.mixer.music.stop()
+
+def tocar_musica_menu():
+    #volta a tocar a musica do menu após partidas
+    pygame.mixer.music.load("music/musica_menu.mp3")
+    pygame.mixer.music.play(-1)
+    aplicar_volume()
+
+def tocar_efeito(som):
+    #toca um efeito sonoro, a nao ser que o som esteja desligado
+    if musica_ligada:
+        som.play()
+
+#--------------FUNCOES PARTIDA-----------------
+def carregar_gol(altura):
+    #carrega a imagem do gol, corta o espaco vazio e muda o tamanho sem deformar
+    imagem = pygame.image.load("objetos_partida/barra_jogo.png").convert_alpha()
+    imagem = imagem.subsurface(imagem.get_bounding_rect())
+    largura = round(imagem.get_width() * altura / imagem.get_height())
+    return pygame.transform.smoothscale(imagem, (largura, altura))
+
+def carregar_imagem_colecionavel(tipo, tamanho):
+    #carrega o colecionavel
+    imagem = pygame.image.load("colecionaveis/imagens/" + tipo + ".png").convert_alpha()
+    imagem = imagem.subsurface(imagem.get_bounding_rect(128))
+    escala = tamanho / max(imagem.get_size())
+    return pygame.transform.scale_by(imagem, escala)
+
+#painel com os comandos de cada jogador, instrucoes durante a partida
+#cores do painel de comandos
+preto_tecla = (17, 17, 17)
+fundo_painel = (255, 255, 255, 215)   #branco quase sem transparencia, para o desenho preto aparecer bem
+
+def desenhar_tecla(superficie, area, letra, fonte):
+    #tecla com borda preta que sera a tecla de chute, o personagem da esquerda "E" e o da direita "M"
+    pygame.draw.rect(superficie, branco, area, border_radius=10)
+    pygame.draw.rect(superficie, preto_tecla, area, 4, border_radius=10)
+    texto = fonte.render(letra, True, preto_tecla)
+    superficie.blit(texto, texto.get_rect(center=area.center))
+
+def criar_painel_controles(icone_chute, tecla_chute, imagem_movimento, fonte):
+    painel = pygame.Surface((330, 112), pygame.SRCALPHA)
+
+    #caixa da esquerda: icone do chute + tecla do chute
+    caixa_chute = pygame.Rect(0, 0, 160, 112)
+    pygame.draw.rect(painel, fundo_painel, caixa_chute, border_radius=16)
+    pygame.draw.rect(painel, azul_escuro, caixa_chute, 3, border_radius=16)
+    painel.blit(icone_chute, icone_chute.get_rect(center=(48, 56)))
+    desenhar_tecla(painel, pygame.Rect(98, 34, 44, 44), tecla_chute, fonte)
+
+    #caixa da direita: imagem com as teclas de movimento
+    caixa_movimento = pygame.Rect(172, 0, 158, 112)
+    pygame.draw.rect(painel, fundo_painel, caixa_movimento, border_radius=16)
+    pygame.draw.rect(painel, azul_escuro, caixa_movimento, 3, border_radius=16)
+    painel.blit(imagem_movimento, imagem_movimento.get_rect(center=caixa_movimento.center))
+    return painel
