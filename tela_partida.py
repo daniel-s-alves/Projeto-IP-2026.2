@@ -9,6 +9,10 @@ from functions import (
     CONTROLES_JOGADOR_1, CONTROLES_JOGADOR_2, carregar_fundo, carregar_gol, carregar_icone,
     carregar_imagem_colecionavel, carregar_personagem, criar_painel_controles,
 )
+from aplicar_efeitos_colecionaveis import (
+    aplicar_efeito, criar_efeitos, desenhar_efeitos, efeito_ativo,
+    multiplicador_velocidade, tecla_da_acao, verificar_soco,
+)
 
 #---------------- CONSTANTES ----------------
 GRAVIDADE = 1300
@@ -156,6 +160,7 @@ class Jogador:
         self.controles = controles
         self.posicao_inicial = (x, piso)
         self.direcao_inicial = -1 if virar else 1
+        self.efeitos = criar_efeitos()  #efeitos dos colecionaveis
         self.reiniciar()
 
     def reiniciar(self):
@@ -167,16 +172,23 @@ class Jogador:
         self.apoiado_em_obstaculo = False
         self.agachado = False
 
-    def pular(self, tecla, piso):
-        if tecla == self.controles["pular"] and (self.y == piso or self.apoiado_em_obstaculo):
+    def pular(self, tecla, piso, agora):
+        if efeito_ativo(self, "atordoado", agora):
+            return  #atordoado nao pula logo retorna nada
+        if tecla == tecla_da_acao(self, "pular", agora) and (self.y == piso or self.apoiado_em_obstaculo):
             self.velocidade_y = -VELOCIDADE_PULO
             self.apoiado_em_obstaculo = False
 
-    def atualizar(self, teclas, dt, largura, piso, obstaculos): #atualiza as posicoes
-        #andar para os lados
-        direcao = int(teclas[self.controles["direita"]]) - int(teclas[self.controles["esquerda"]])
-        if direcao:
-            self.direcao = direcao
+    def atualizar(self, teclas, dt, largura, piso, obstaculos, agora): #atualiza as posicoes
+        #andar para os lados (tecla_da_acao ja troca as teclas se o jogador tomou pitu)
+        direita = teclas[tecla_da_acao(self, "direita", agora)]
+        esquerda = teclas[tecla_da_acao(self, "esquerda", agora)]
+        direcao = (int(direita) - int(esquerda)) * multiplicador_velocidade(self, agora)
+        #o personagem olha para o lado em que esta andando
+        if direcao > 0:
+            self.direcao = 1
+        elif direcao < 0:
+            self.direcao = -1
         margem = self.largura // 2
         x_anterior = self.x
         self.x = max(margem, min(largura - margem, self.x + direcao * VELOCIDADE_JOGADOR * dt))
@@ -190,7 +202,8 @@ class Jogador:
         if self.y == piso:
             self.velocidade_y = 0
         self.apoiado_em_obstaculo = False
-        self.agachado = self.y == piso and teclas[self.controles["baixo"]]
+        agachar = teclas[tecla_da_acao(self, "baixo", agora)] and not efeito_ativo(self, "atordoado", agora)
+        self.agachado = self.y == piso and agachar
         self.colidir_com_cenario(obstaculos, margem, largura, piso)
 
     def colidir_com_cenario(self, obstaculos, margem, largura, piso):   #impede que o cenario seja atravessado
@@ -397,15 +410,19 @@ class Colecionaveis:
         while self.agendados and self.agendados[0][0] <= segundos:
             self.ativos.append(self.agendados.pop(0)[1:])
 
-        areas_jogadores = [jogador.retangulo() for jogador in jogadores]
         restantes = []
-        pegos = 0
+        pegos = []
         for tipo, imagem, area in self.ativos:
-            if area.collidelist(areas_jogadores) >= 0:
-                self.contadores[tipo] += 1
-                pegos += 1
-            else:
+            quem_pegou = None
+            for jogador in jogadores:
+                if area.colliderect(jogador.retangulo()):
+                    quem_pegou = jogador
+                    break
+            if quem_pegou is None:
                 restantes.append((tipo, imagem, area))
+            else:
+                self.contadores[tipo] += 1
+                pegos.append((quem_pegou, tipo))
         self.ativos = restantes
         return pegos
 
@@ -489,6 +506,10 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
     area_painel_1 = painel_jogador_1.get_rect(bottomleft=(20, altura - 20))
     area_painel_2 = painel_jogador_2.get_rect(bottomright=(largura - 20, altura - 20))
 
+    #efeitos dos colecionaveis: luva que aparece no personagem e texto em cima da cabeca
+    imagem_luva = carregar_imagem_colecionavel("luva_de_boxe", 34)
+    fonte_efeito = pygame.font.Font(None, 24)
+
     #sons: a musica para e o apito marca o inicio da partida
     som_apito = pygame.mixer.Sound(SOM_APITO)
     som_colecionavel = pygame.mixer.Sound(SOM_COLECIONAVEL)
@@ -517,17 +538,20 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
                     return "mapas"
                 if em_jogo:
                     for jogador in jogadores:
-                        jogador.pular(evento.key, piso)
-                        if bola_em_jogo and evento.key == jogador.controles["chute"]:
+                        jogador.pular(evento.key, piso, agora)
+                        atordoado = efeito_ativo(jogador, "atordoado", agora)
+                        if bola_em_jogo and not atordoado and evento.key == jogador.controles["chute"]:
                             chutes.append(jogador)
 
         #jogadores e colecionaveis
         if em_jogo:
             teclas = pygame.key.get_pressed()
             for jogador in jogadores:
-                jogador.atualizar(teclas, dt, largura, piso, campo["obstaculos_jogador"])
+                jogador.atualizar(teclas, dt, largura, piso, campo["obstaculos_jogador"], agora)
+            verificar_soco(jogadores, agora)    #antes de separar os dois, para pegar o encostao
             colidir_jogadores(jogadores[0], jogadores[1], largura)
-            if itens.atualizar(segundos, jogadores) > 0:
+            for jogador, tipo in itens.atualizar(segundos, jogadores):
+                aplicar_efeito(jogador, tipo, agora)
                 functions.tocar_efeito(som_colecionavel)
 
         #bola e gols
@@ -556,6 +580,7 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         tela.blit(painel_jogador_2, area_painel_2)
         for jogador in jogadores:
             jogador.desenhar(tela)
+            desenhar_efeitos(tela, jogador, agora, imagem_luva, fonte_efeito)
         bola.desenhar(tela)
         itens.desenhar(tela)
         pygame.display.flip()
