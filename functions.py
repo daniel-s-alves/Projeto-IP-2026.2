@@ -330,6 +330,11 @@ def tocar_musica_menu():
     pygame.mixer.music.play(-1)
     aplicar_volume()
 
+def tocar_musica_resultado(arquivo):
+    pygame.mixer.music.load(arquivo)
+    pygame.mixer.music.play(-1)
+    aplicar_volume()
+
 def tocar_efeito(som):
     #toca um efeito sonoro, a nao ser que o som esteja desligado
     if musica_ligada:

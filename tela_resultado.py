@@ -16,6 +16,9 @@ cinza_hover = (215, 215, 225)
 #IMAGENS
 arquivo_fundo = "cenarios/imagem_resultado.png"
 
+#MÚSICA
+arquivo_musica = "music/musica_resultado.mp3"
+
 def tela_resultado(tela, placar, jogador1, jogador2):
     largura = tela.get_width()
     altura = tela.get_height()
@@ -56,6 +59,9 @@ def tela_resultado(tela, placar, jogador1, jogador2):
 
     texto_titulo = criar_texto_contorno(titulo, fonte_titulo, amarelo, preto_borda, 5)  #titulo criado no mesmo canto independente de quem ganha ou perde
 
+    #musica da tela de resultado:
+    functions.tocar_musica_resultado(arquivo_musica)
+
     while True:
         mouse = pygame.mouse.get_pos()
 
@@ -68,6 +74,7 @@ def tela_resultado(tela, placar, jogador1, jogador2):
                     functions.tocar_musica_menu()   #a tela de personagens nao liga a musica sozinha
                     return "jogar_novamente"      #vai para a tela de escolha de personagens
                 if botao_tela_inicial.collidepoint(evento.pos):
+                    functions.tocar_musica_menu()
                     return "inicial"
 
         #fundo e titulo
