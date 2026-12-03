@@ -104,3 +104,27 @@ def desenhar_botao_comprar(tela, botao, mouse, texto, ativo):
     pygame.draw.rect(tela, cor, botao, border_radius=18)
     pygame.draw.rect(tela, preto_borda, botao, 5, border_radius=18)
     tela.blit(texto, texto.get_rect(center=botao.center))
+
+#------------botoes tela resultado-----------
+cinza_hover_branco = (215, 215, 225)    #cor que sera utilizada
+
+def criar_botoes_resultado(largura, altura):
+    """Retorna os botoes jogar novamente e tela inicial"""
+    botao_jogar_novamente = pygame.Rect(0, 0, 418, 92)
+    botao_jogar_novamente.center = (largura // 2 - 235, altura - 82)
+
+    botao_tela_inicial = pygame.Rect(0, 0, 418, 92)
+    botao_tela_inicial.center = (largura // 2 + 235, altura - 82)
+
+    return botao_jogar_novamente, botao_tela_inicial
+
+def desenhar_botao_resultado(tela, botao, mouse, texto, cor, cor_hover):
+    #botao com sombra embaixo; fica mais escuro com o mouse em cima
+    if botao.collidepoint(mouse):
+        cor_atual = cor_hover
+    else:
+        cor_atual = cor
+    pygame.draw.rect(tela, preto_borda, botao.move(0, 6), border_radius=22)
+    pygame.draw.rect(tela, cor_atual, botao, border_radius=22)
+    pygame.draw.rect(tela, preto_borda, botao, 5, border_radius=22)
+    tela.blit(texto, texto.get_rect(center=botao.center))

@@ -378,3 +378,24 @@ def criar_painel_controles(icone_chute, tecla_chute, imagem_movimento, fonte):
     pygame.draw.rect(painel, azul_escuro, caixa_movimento, 3, border_radius=16)
     painel.blit(imagem_movimento, imagem_movimento.get_rect(center=caixa_movimento.center))
     return painel
+
+#---------FUNCOES TELA RESULTADO-----------
+amarelo_faixa = (255, 215, 0)   #cor que sera utilizada
+
+def descobrir_vencedor(placar):
+    #devolve 1 se o jogador 1 ganhou, 2 se o jogador 2 ganhou e 0 se empatou
+    if placar["jogador_1"] > placar["jogador_2"]:
+        return 1
+    elif placar["jogador_2"] > placar["jogador_1"]:
+        return 2
+    else:
+        return 0
+
+def desenhar_faixa(tela, centro, largura, texto):
+    #faixa amarela com borda preta embaixo do personagem ("CAMPEAO", "JOGADOR 1"...)
+    faixa = pygame.Rect(0, 0, largura, 48)
+    faixa.center = centro
+    pygame.draw.rect(tela, preto_borda, faixa.move(0, 4), border_radius=10)
+    pygame.draw.rect(tela, amarelo_faixa, faixa, border_radius=10)
+    pygame.draw.rect(tela, preto_borda, faixa, 4, border_radius=10)
+    tela.blit(texto, texto.get_rect(center=faixa.center))

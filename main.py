@@ -5,6 +5,7 @@ from tela_escolha_personagens import tela_personagem
 from tela_escolha_mapas import tela_mapas
 from tela_partida import tela_partida
 from tela_loja import tela_loja
+from tela_resultado import tela_resultado
 
 pygame.init()
 pygame.mixer.init()
@@ -23,6 +24,7 @@ colecionaveis = criar_contadores()
 jogador1 = None
 jogador2 = None
 mapa_escolhido = None
+placar = None   #placar da ultima partida para sabermos quem venceu na tela final
 
 #guarda as skins que serao compradas:
 skins_compradas = []
@@ -55,7 +57,23 @@ while tela_atual != "sair":
             tela_atual = "partida"
 
     elif tela_atual == "partida":
-        tela_atual = tela_partida(tela, jogador1, jogador2, mapa_escolhido, colecionaveis)
+        resposta, placar = tela_partida(tela, jogador1, jogador2, mapa_escolhido, colecionaveis)
+        if resposta == "sair":
+            tela_atual = "sair"
+        elif resposta == "voltar":
+            tela_atual = "mapas"
+        elif resposta == "fim":
+            tela_atual = "resultado"   
+
+    elif tela_atual == "resultado":
+        """TELA DE VITORIA OU EMPATE QUE APARECE QUANDO A PARTIDA ACABA"""
+        resposta = tela_resultado(tela, placar, jogador1, jogador2)
+        if resposta == "sair":
+            tela_atual = "sair"
+        elif resposta == "jogar_novamente":
+            tela_atual = "jogar"
+        elif resposta == "inicial":
+            tela_atual = "inicial"
 
     elif tela_atual == "loja":
         """ATENÇÃO AQUI FICARÁ A TELA DA LOJA, DE COMPRAR AS SKINS COM OS COLECIONAVEIS"""

@@ -40,6 +40,7 @@ ATRITO_PISO = 2
 TAMANHO_COLECIONAVEL = 52
 DIAMETRO_BOLA = round(48 * 0.8)
 PAUSA_BOLA_APOS_GOL_MS = 500
+ESPERA_FIM_DA_PARTIDA_MS = 2000   #tempo depois do apito final ate ir para a tela de resultado
 
 #sons
 SOM_APITO = "music/apito_bola.mp3"
@@ -518,6 +519,7 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
 
     inicio = pygame.time.get_ticks()
     bola_liberada_em = inicio
+    fim_da_partida = None   #para sabermos quando a partida realmente acabou
 
     while True:
         dt = min(relogio.tick(60) / 1000, 1 / 30)
@@ -527,15 +529,23 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         em_jogo = tempo_restante > 0
         bola_em_jogo = em_jogo and agora >= bola_liberada_em
 
+        #fim da partida: toca o apito final e, depois de 2 segundos, vai para a tela de resultado
+        if not em_jogo:
+            if fim_da_partida == None:
+                fim_da_partida = agora
+                functions.tocar_efeito(som_apito)
+            elif agora - fim_da_partida >= ESPERA_FIM_DA_PARTIDA_MS:
+                return "fim", placar
+            
         #eventos (fechar, sair, pular e chutar)
         chutes = []
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
-                return "sair"
+                return "sair", placar
             if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_ESCAPE:
                     functions.tocar_musica_menu()
-                    return "mapas"
+                    return "voltar", placar
                 if em_jogo:
                     for jogador in jogadores:
                         jogador.pular(evento.key, piso, agora)
