@@ -1,5 +1,6 @@
 import pygame
 import functions
+from random import choice
 from functions import carregar_cabeca, carregar_cadeado, carregar_icone, carregar_fundo
 from functions import criar_silhueta
 from button import desenhar_botao_seta, criar_botoes_iniciais
@@ -55,7 +56,12 @@ nomes_na_tela = {
     "papai_noel": "Papai Noel",
 }
 
-def tela_personagem(tela, skins_compradas):
+def sortear_adversario(cartas, nome_jogador):
+    #escolhe um personagem desbloqueado e diferente do jogador para ser o NPC
+    disponiveis = [carta["nome"] for carta in cartas if not carta["bloqueado"] and carta["nome"] != nome_jogador]
+    return choice(disponiveis or [nome_jogador])
+
+def tela_personagem(tela, skins_compradas, modo_1p=False):
     largura = tela.get_width()
     altura = tela.get_height()
     relogio = pygame.time.Clock()
@@ -80,11 +86,19 @@ def tela_personagem(tela, skins_compradas):
     icone_som_desligado = carregar_icone(arquivo_som_desligado, 50)
 
     #titulos:
-    titulos = [
-        fonte_titulo.render("ESCOLHA PERSONAGEM 1", True, azul_escuro),
-        fonte_titulo.render("ESCOLHA PERSONAGEM 2", True, azul_escuro),
-        fonte_titulo.render("PRONTO PARA JOGAR!", True, azul_escuro),
-    ]
+    if modo_1p:
+        meta_escolhas = 1   #no modo 1P so o jogador escolhe; o outro e o NPC
+        titulos = [
+            fonte_titulo.render("ESCOLHA SEU PERSONAGEM", True, azul_escuro),
+            fonte_titulo.render("PRONTO PARA JOGAR!", True, azul_escuro),
+        ]
+    else:
+        meta_escolhas = 2
+        titulos = [
+            fonte_titulo.render("ESCOLHA PERSONAGEM 1", True, azul_escuro),
+            fonte_titulo.render("ESCOLHA PERSONAGEM 2", True, azul_escuro),
+            fonte_titulo.render("PRONTO PARA JOGAR!", True, azul_escuro),
+        ]
 
     #etiqueta J1 e J2 na escolha de personagens:
     etiquetas = [
@@ -153,8 +167,10 @@ def tela_personagem(tela, skins_compradas):
                         return "voltar", None
                     escolhidos.pop()
 
-                elif len(escolhidos) == 2:  #se os dois tiverem sido escolhidos
+                elif len(escolhidos) == meta_escolhas:  #se todos tiverem sido escolhidos
                     if botao_avancar.collidepoint(evento.pos):
+                        if modo_1p:
+                            return "pronto", (escolhidos[0], sortear_adversario(cartas, escolhidos[0]))
                         return "pronto", (escolhidos[0], escolhidos[1])
 
                 else:   #se ainda nao tiverem os dois sido escolhidos
@@ -183,7 +199,7 @@ def tela_personagem(tela, skins_compradas):
         for carta in cartas:
             area = carta["area"]
             figura = carta["imagem"]    #usa a cebca maior se o mouse estiver em cima
-            if area.collidepoint(mouse) and not carta["bloqueado"] and len(escolhidos) < 2:
+            if area.collidepoint(mouse) and not carta["bloqueado"] and len(escolhidos) < meta_escolhas:
                 figura = carta["imagem_grande"]
 
             tela.blit(figura, figura.get_rect(center=area.center))
@@ -205,8 +221,8 @@ def tela_personagem(tela, skins_compradas):
                     pygame.draw.rect(tela, cores_jogadores[jogador], fundo_etiqueta.inflate(10, 4), border_radius=6)
                     tela.blit(etiqueta, fundo_etiqueta)
 
-        #Seta para continuar so aparecer depois de escolher dois personagens
-        if len(escolhidos) == 2:
+        #Seta para continuar so aparece depois de escolher todos os personagens
+        if len(escolhidos) == meta_escolhas:
             desenhar_botao_seta(tela, botao_avancar, mouse, seta_avancar)
 
         pygame.display.update()
