@@ -23,6 +23,7 @@ colecionaveis = criar_contadores()
 #personagens escolhidos na tela de seleção
 jogador1 = None
 jogador2 = None
+modo_1p = False   #se o jogador 2 e controlado pelo computador
 mapa_escolhido = None
 placar = None   #placar da ultima partida para sabermos quem venceu na tela final
 
@@ -33,9 +34,14 @@ while tela_atual != "sair":
     if tela_atual == "inicial":
         tela_atual = tela_inicial(tela)
 
+    elif tela_atual in ("jogar_1p", "jogar_2p"):
+        #guarda o modo escolhido na tela inicial e vai para a escolha de personagens
+        modo_1p = tela_atual == "jogar_1p"
+        tela_atual = "jogar"
+
     elif tela_atual == "jogar":
         """ATENÇÃO AQUI FICARÁ A TELA DE SELECIONAR OS PERSONAGENS QUE APARECERA DEPOIS DE CLICAR EM JOGAR"""
-        resposta, personagens = tela_personagem(tela, skins_compradas)
+        resposta, personagens = tela_personagem(tela, skins_compradas, modo_1p)
         if resposta == "sair":
             tela_atual = "sair"
         elif resposta == "voltar":
@@ -57,7 +63,7 @@ while tela_atual != "sair":
             tela_atual = "partida"
 
     elif tela_atual == "partida":
-        resposta, placar = tela_partida(tela, jogador1, jogador2, mapa_escolhido, colecionaveis)
+        resposta, placar = tela_partida(tela, jogador1, jogador2, mapa_escolhido, colecionaveis, modo_1p)
         if resposta == "sair":
             tela_atual = "sair"
         elif resposta == "voltar":
@@ -69,7 +75,7 @@ while tela_atual != "sair":
 
     elif tela_atual == "resultado":
         """TELA DE VITORIA OU EMPATE QUE APARECE QUANDO A PARTIDA ACABA"""
-        resposta = tela_resultado(tela, placar, jogador1, jogador2)
+        resposta = tela_resultado(tela, placar, jogador1, jogador2, modo_1p)
         if resposta == "sair":
             tela_atual = "sair"
         elif resposta == "jogar_novamente":

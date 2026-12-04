@@ -384,6 +384,16 @@ def criar_painel_controles(icone_chute, tecla_chute, imagem_movimento, fonte):
     painel.blit(imagem_movimento, imagem_movimento.get_rect(center=caixa_movimento.center))
     return painel
 
+def criar_painel_npc(fonte):
+    #placa pequena no lugar do painel de controles quando o jogador 2 e o computador
+    painel = pygame.Surface((120, 56), pygame.SRCALPHA)
+    retangulo = painel.get_rect()
+    pygame.draw.rect(painel, fundo_painel, retangulo, border_radius=16)
+    pygame.draw.rect(painel, azul_escuro, retangulo, 3, border_radius=16)
+    texto = fonte.render("NPC", True, azul_escuro)
+    painel.blit(texto, texto.get_rect(center=retangulo.center))
+    return painel
+
 #---------FUNCOES TELA RESULTADO-----------
 amarelo_faixa = (255, 215, 0)   #cor que sera utilizada
 

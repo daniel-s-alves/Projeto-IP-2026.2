@@ -8,15 +8,18 @@ from counters import DURACAO_PARTIDA, criar_placar
 from functions import (
     CONTROLES_JOGADOR_1, CONTROLES_JOGADOR_2, carregar_fundo, carregar_gol, carregar_icone,
     carregar_imagem_colecionavel, carregar_personagem, criar_fundo_borrado,
-    criar_painel_controles, criar_texto_contorno,
+    criar_painel_npc, criar_painel_controles, criar_texto_contorno
 )
+
 from button import (
     branco, cinza_hover_branco, criar_botao_pausa, criar_botoes_pausa,
-    desenhar_botao_pausa, desenhar_botao_resultado, verde, verde_hover,
+    desenhar_botao_pausa, desenhar_botao_resultado, verde, verde_hover
 )
+
+from npc import NPC, TeclasVirtuais
 from aplicar_efeitos_colecionaveis import (
     aplicar_efeito, criar_efeitos, desenhar_efeitos, efeito_ativo,
-    multiplicador_velocidade, tecla_da_acao, verificar_soco,
+    multiplicador_velocidade, tecla_da_acao, verificar_soco
 )
 
 #---------------- CONSTANTES ----------------
@@ -522,7 +525,7 @@ def menu_pausa(tela):
 
 
 #---------------- TELA DA PARTIDA ----------------
-def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionaveis):
+def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionaveis, contra_npc=False):
     #reunir tudo para aparecer na tela princiapal
     largura, altura = tela.get_size()
     campo = montar_campo(largura, altura, mapa_escolhido)
@@ -533,6 +536,9 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         Jogador(jogador1, CONTROLES_JOGADOR_1, largura // 4, piso, virar=False),
         Jogador(jogador2, CONTROLES_JOGADOR_2, 3 * largura // 4, piso, virar=True),
     )
+    #no modo 1P o jogador 2 e controlado pelo computador
+    npc = NPC(jogadores[1]) if contra_npc else None
+    jogadores_humanos = jogadores[:1] if npc else jogadores
     posicao_inicial_bola = (largura // 2, altura // 3)
     bola = Bola(*posicao_inicial_bola)
     itens = Colecionaveis(contadores_colecionaveis, largura, piso)
@@ -545,7 +551,10 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
     teclas_1 = carregar_icone(TECLAS_JOGADOR_1, 130)
     teclas_2 = carregar_icone(TECLAS_JOGADOR_2, 130)
     painel_jogador_1 = criar_painel_controles(icone_chute, "E", teclas_1, fonte_tecla)
-    painel_jogador_2 = criar_painel_controles(icone_chute, "M", teclas_2, fonte_tecla)
+    if contra_npc:
+        painel_jogador_2 = criar_painel_npc(fonte_tecla)
+    else:
+        painel_jogador_2 = criar_painel_controles(icone_chute, "M", teclas_2, fonte_tecla)
     area_painel_1 = painel_jogador_1.get_rect(bottomleft=(20, altura - 20))
     area_painel_2 = painel_jogador_2.get_rect(bottomright=(largura - 20, altura - 20))
     botao_pausa = criar_botao_pausa(largura)
@@ -592,7 +601,7 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
                 if evento.key == pygame.K_ESCAPE:
                     quer_pausar = True
                 if em_jogo:
-                    for jogador in jogadores:
+                    for jogador in jogadores_humanos:
                         jogador.pular(evento.key, piso, agora)
                         atordoado = efeito_ativo(jogador, "atordoado", agora)
                         if bola_em_jogo and not atordoado and evento.key == jogador.controles["chute"]:
@@ -617,8 +626,18 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         #jogadores e colecionaveis
         if em_jogo:
             teclas = pygame.key.get_pressed()
-            for jogador in jogadores:
-                jogador.atualizar(teclas, dt, largura, piso, campo["obstaculos_jogador"], agora)
+            jogadores[0].atualizar(teclas, dt, largura, piso, campo["obstaculos_jogador"], agora)
+            if npc is None:
+                jogadores[1].atualizar(teclas, dt, largura, piso, campo["obstaculos_jogador"], agora)
+            else:
+                #o NPC decide as acoes e "aperta" as teclas virtuais dele
+                acoes = npc.decidir(bola, itens.ativos, largura, piso, agora)
+                pressionadas = {jogadores[1].controles[a] for a in ("esquerda", "direita", "baixo") if acoes[a]}
+                jogadores[1].atualizar(TeclasVirtuais(pressionadas), dt, largura, piso, campo["obstaculos_jogador"], agora)
+                if acoes["pular"]:
+                    jogadores[1].pular(jogadores[1].controles["pular"], piso, agora)
+                if acoes["chute"] and bola_em_jogo and not efeito_ativo(jogadores[1], "atordoado", agora):
+                    chutes.append(jogadores[1])
             verificar_soco(jogadores, agora)    #antes de separar os dois, para pegar o encostao
             colidir_jogadores(jogadores[0], jogadores[1], largura)
             for jogador, tipo in itens.atualizar(segundos, jogadores):

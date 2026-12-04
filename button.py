@@ -19,6 +19,16 @@ def criar_botoes_iniciais(largura):
 
     return botao_jogar, botao_loja, botao_som
 
+def criar_botoes_modo(largura):
+    """Retorna os botoes de 1 jogador (contra o NPC) e 2 jogadores"""
+    botao_1p = pygame.Rect(0, 0, 210, 150)
+    botao_1p.center = (largura // 2 - 118, 385)
+
+    botao_2p = pygame.Rect(0, 0, 210, 150)
+    botao_2p.center = (largura // 2 + 118, 385)
+
+    return botao_1p, botao_2p
+
 def desenhar_botao_seta(tela, botao, mouse, icone):
     if botao.collidepoint(mouse):
         cor = cinza_escuro

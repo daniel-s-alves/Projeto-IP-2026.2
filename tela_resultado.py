@@ -19,7 +19,7 @@ arquivo_fundo = "cenarios/imagem_resultado.png"
 #MÚSICA
 arquivo_musica = "music/musica_resultado.mp3"
 
-def tela_resultado(tela, placar, jogador1, jogador2):
+def tela_resultado(tela, placar, jogador1, jogador2, contra_npc=False):
     largura = tela.get_width()
     altura = tela.get_height()
     relogio = pygame.time.Clock()
@@ -38,6 +38,7 @@ def tela_resultado(tela, placar, jogador1, jogador2):
 
     fundo = carregar_fundo(arquivo_fundo, largura, altura)
     vencedor = descobrir_vencedor(placar)
+    nome_j2 = "NPC" if contra_npc else "JOGADOR 2"
 
     #prepara as imagens e os textos de acordo com o resultado
     if vencedor == 0:
@@ -47,9 +48,9 @@ def tela_resultado(tela, placar, jogador1, jogador2):
         imagem_2 = carregar_personagem(jogador2 + ".png", 370, True)
         texto_x = criar_texto_contorno("X", fonte_x, branco, preto_borda, 4)
         faixa_1 = fonte_faixa.render("JOGADOR 1", True, preto_borda)
-        faixa_2 = fonte_faixa.render("JOGADOR 2", True, preto_borda)
+        faixa_2 = fonte_faixa.render(nome_j2, True, preto_borda)
     else:
-        titulo = "JOGADOR " + str(vencedor) + " GANHOU!"
+        titulo = ("JOGADOR 1" if vencedor == 1 else nome_j2) + " GANHOU!"
         if vencedor == 1:
             nome_vencedor = jogador1
         else:
