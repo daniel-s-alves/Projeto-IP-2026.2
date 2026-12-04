@@ -16,7 +16,6 @@ from button import (
     desenhar_botao_pausa, desenhar_botao_resultado, verde, verde_hover
 )
 
-)
 from npc import NPC, TeclasVirtuais
 from aplicar_efeitos_colecionaveis import (
     aplicar_efeito, criar_efeitos, desenhar_efeitos, efeito_ativo,
