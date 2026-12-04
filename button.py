@@ -49,6 +49,31 @@ def desenhar_botao_dourado(tela, botao, mouse, texto):
     pygame.draw.rect(tela, azul_escuro, botao, 5, border_radius=15)
     tela.blit(texto, texto.get_rect(center=botao.center))
 
+#------------botoes pausa--------------
+def criar_botao_pausa(largura):
+    """Retorna o botao de pausa no canto superior direito da partida"""
+    return pygame.Rect(largura - 110, 24, 80, 80)
+
+def desenhar_botao_pausa(tela, botao, mouse):
+    #botao com o simbolo de pausa (duas barras)
+    if botao.collidepoint(mouse):
+        cor = cinza_escuro
+    else:
+        cor = cinza_claro
+    pygame.draw.rect(tela, cor, botao, border_radius=16)
+    pygame.draw.rect(tela, azul_escuro, (botao.centerx - 14, botao.centery - 16, 10, 32), border_radius=3)
+    pygame.draw.rect(tela, azul_escuro, (botao.centerx + 4, botao.centery - 16, 10, 32), border_radius=3)
+
+def criar_botoes_pausa(largura, altura):
+    """Retorna os botoes continuar e sair do menu de pausa"""
+    botao_continuar = pygame.Rect(0, 0, 418, 92)
+    botao_continuar.center = (largura // 2, altura // 2 + 30)
+
+    botao_sair = pygame.Rect(0, 0, 418, 92)
+    botao_sair.center = (largura // 2, altura // 2 + 140)
+
+    return botao_continuar, botao_sair
+
 #---------botoes loja------------
 branco = (255, 255, 255)
 preto_borda = (30, 30, 45)
