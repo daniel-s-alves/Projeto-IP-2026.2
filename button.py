@@ -12,8 +12,8 @@ def criar_botoes_iniciais(largura):
     botao_jogar = pygame.Rect(0, 0, 150, 150)
     botao_jogar.center = (largura // 2, 385)
     
-    botao_loja = pygame.Rect(0, 0, 150, 150)
-    botao_loja.center = (largura // 2, 556)
+    botao_loja = pygame.Rect(0, 0, 200, 128)
+    botao_loja.center = (largura // 2, 636)
     
     botao_som = pygame.Rect(largura - 120, 30, 85, 85)
 
@@ -21,11 +21,11 @@ def criar_botoes_iniciais(largura):
 
 def criar_botoes_modo(largura):
     """Retorna os botoes de 1 jogador (contra o NPC) e 2 jogadores"""
-    botao_1p = pygame.Rect(0, 0, 210, 150)
-    botao_1p.center = (largura // 2 - 118, 385)
+    botao_1p = pygame.Rect(0, 0, 200, 128)
+    botao_1p.center = (largura // 2, 352)
 
-    botao_2p = pygame.Rect(0, 0, 210, 150)
-    botao_2p.center = (largura // 2 + 118, 385)
+    botao_2p = pygame.Rect(0, 0, 200, 128)
+    botao_2p.center = (largura // 2, 494)
 
     return botao_1p, botao_2p
 

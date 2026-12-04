@@ -35,8 +35,7 @@ def tela_inicial(tela):
 
     # Fontes
     fonte_titulo = pygame.font.SysFont("arial", 80, bold=True)
-    fonte_botao = pygame.font.SysFont("arial", 30, bold=True)
-    fonte_modo = pygame.font.SysFont("arial", 26, bold=True)
+    fonte_botao = pygame.font.SysFont("arial", 22, bold=True)
 
     # Botões define o (x,y,largura, altura)
     botao_1p, botao_2p = criar_botoes_modo(largura)
@@ -54,8 +53,8 @@ def tela_inicial(tela):
         personagens.append((imagem, x, y))
 
     #Icones dos botoes:
-    icone_jogar = carregar_icone("jogar.png", 85)
-    icone_loja = carregar_icone("loja.png", 70)
+    icone_jogar = carregar_icone("jogar.png", 62)
+    icone_loja = carregar_icone("loja.png", 56)
     icone_som_ligado = carregar_icone("audio_ligado.png", 50)
     icone_som_desligado = carregar_icone("audio_desligado.png", 50)
 
@@ -99,26 +98,22 @@ def tela_inicial(tela):
         texto_titulo = fonte_titulo.render("CinCabeçada!", True, branco)
         tela.blit(texto_titulo, texto_titulo.get_rect(center=(largura // 2, 90)))
 
-        #animação dos botões de modo e desenho
-        for botao, rotulo in ((botao_1p, "1 JOGADOR"), (botao_2p, "2 JOGADORES")):
+        #botões 1 jogador, 2 jogadores e loja (um em cima do outro): icone em cima e texto embaixo
+        #ficam mais escuros quando o mouse passa por cima
+        botoes_menu = [
+            (botao_1p, icone_jogar, "1 JOGADOR"),
+            (botao_2p, icone_jogar, "2 JOGADORES"),
+            (botao_loja, icone_loja, "LOJA"),
+        ]
+        for botao, icone_botao, rotulo in botoes_menu:
             if botao.collidepoint(mouse):
                 cor = cinza_escuro
             else:
                 cor = cinza_claro
             pygame.draw.rect(tela, cor, botao, border_radius=20)
-            tela.blit(icone_jogar, icone_jogar.get_rect(center=(botao.centerx, botao.centery - 18)))
-            texto = fonte_modo.render(rotulo, True, azul_escuro)
-            tela.blit(texto, texto.get_rect(center=(botao.centerx, botao.bottom - 28)))
-
-        #animação do botão loja e desenho
-        if botao_loja.collidepoint(mouse):
-            cor = cinza_escuro
-        else:
-            cor = cinza_claro
-        pygame.draw.rect(tela, cor, botao_loja, border_radius=20)
-        tela.blit(icone_loja, icone_loja.get_rect(center=(botao_loja.centerx, botao_loja.centery - 18)))
-        texto = fonte_botao.render("LOJA", True, azul_escuro)
-        tela.blit(texto, texto.get_rect(center=(botao_loja.centerx, botao_loja.bottom - 30)))
+            tela.blit(icone_botao, icone_botao.get_rect(center=(botao.centerx, botao.centery - 16)))
+            texto = fonte_botao.render(rotulo, True, azul_escuro)
+            tela.blit(texto, texto.get_rect(center=(botao.centerx, botao.bottom - 26)))
 
         #animação do botão silenciar e desenho dele
         if botao_som.collidepoint(mouse):
