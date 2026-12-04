@@ -7,7 +7,12 @@ import functions
 from counters import DURACAO_PARTIDA, criar_placar
 from functions import (
     CONTROLES_JOGADOR_1, CONTROLES_JOGADOR_2, carregar_fundo, carregar_gol, carregar_icone,
-    carregar_imagem_colecionavel, carregar_personagem, criar_painel_controles, criar_painel_npc,
+    carregar_imagem_colecionavel, carregar_personagem, criar_fundo_borrado,
+    criar_painel_controles, criar_painel_npc, criar_texto_contorno,
+)
+from button import (
+    branco, cinza_hover_branco, criar_botao_pausa, criar_botoes_pausa,
+    desenhar_botao_pausa, desenhar_botao_resultado, verde, verde_hover,
 )
 from npc import NPC, TeclasVirtuais
 from aplicar_efeitos_colecionaveis import (
