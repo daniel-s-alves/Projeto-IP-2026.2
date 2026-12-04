@@ -8,16 +8,19 @@ from counters import DURACAO_PARTIDA, criar_placar
 from functions import (
     CONTROLES_JOGADOR_1, CONTROLES_JOGADOR_2, carregar_fundo, carregar_gol, carregar_icone,
     carregar_imagem_colecionavel, carregar_personagem, criar_fundo_borrado,
-    criar_painel_controles, criar_painel_npc, criar_texto_contorno,
+    criar_painel_npc, criar_painel_controles, criar_texto_contorno
 )
+
 from button import (
     branco, cinza_hover_branco, criar_botao_pausa, criar_botoes_pausa,
-    desenhar_botao_pausa, desenhar_botao_resultado, verde, verde_hover,
+    desenhar_botao_pausa, desenhar_botao_resultado, verde, verde_hover
+)
+
 )
 from npc import NPC, TeclasVirtuais
 from aplicar_efeitos_colecionaveis import (
     aplicar_efeito, criar_efeitos, desenhar_efeitos, efeito_ativo,
-    multiplicador_velocidade, tecla_da_acao, verificar_soco,
+    multiplicador_velocidade, tecla_da_acao, verificar_soco
 )
 
 #---------------- CONSTANTES ----------------
@@ -485,6 +488,43 @@ def desenhar_placar(tela, fontes, placar, tempo_restante):
     tela.blit(texto, texto.get_rect(midbottom=(caixa.centerx, caixa.bottom - 8)))
 
 
+#---------------- MENU DE PAUSA ----------------
+def menu_pausa(tela):
+    """Menu de pausa por cima da partida; devolve quanto tempo ficou pausado e a acao escolhida."""
+    largura, altura = tela.get_size()
+    relogio = pygame.time.Clock()
+    borrada = criar_fundo_borrado(tela)     #foto borrada do campo congelado
+
+    fonte_titulo = pygame.font.SysFont("arial", 84, bold=True)
+    fonte_botao = pygame.font.SysFont("arial", 30, bold=True)
+    botao_continuar, botao_sair = criar_botoes_pausa(largura, altura)
+
+    texto_titulo = criar_texto_contorno("PAUSADO", fonte_titulo, (255, 215, 0), (30, 30, 45), 5)
+    texto_continuar = criar_texto_contorno("CONTINUAR", fonte_botao, branco, (30, 30, 45), 2)
+    texto_sair = fonte_botao.render("SAIR", True, (30, 55, 160))
+
+    comeco = pygame.time.get_ticks()
+    while True:
+        mouse = pygame.mouse.get_pos()
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                return pygame.time.get_ticks() - comeco, "sair"
+            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+                return pygame.time.get_ticks() - comeco, "continuar"
+            if evento.type == pygame.MOUSEBUTTONDOWN:
+                if botao_continuar.collidepoint(evento.pos):
+                    return pygame.time.get_ticks() - comeco, "continuar"
+                if botao_sair.collidepoint(evento.pos):
+                    return pygame.time.get_ticks() - comeco, "inicial"
+
+        tela.blit(borrada, (0, 0))
+        tela.blit(texto_titulo, texto_titulo.get_rect(center=(largura // 2, altura // 2 - 110)))
+        desenhar_botao_resultado(tela, botao_continuar, mouse, texto_continuar, verde, verde_hover)
+        desenhar_botao_resultado(tela, botao_sair, mouse, texto_sair, branco, cinza_hover_branco)
+        pygame.display.update()
+        relogio.tick(60)
+
+
 #---------------- TELA DA PARTIDA ----------------
 def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionaveis, contra_npc=False):
     #reunir tudo para aparecer na tela princiapal
@@ -518,6 +558,7 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         painel_jogador_2 = criar_painel_controles(icone_chute, "M", teclas_2, fonte_tecla)
     area_painel_1 = painel_jogador_1.get_rect(bottomleft=(20, altura - 20))
     area_painel_2 = painel_jogador_2.get_rect(bottomright=(largura - 20, altura - 20))
+    botao_pausa = criar_botao_pausa(largura)
 
     #efeitos dos colecionaveis: luva que aparece no personagem e texto em cima da cabeca
     imagem_luva = carregar_imagem_colecionavel("luva_de_boxe", 34)
@@ -549,21 +590,39 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
             elif agora - fim_da_partida >= ESPERA_FIM_DA_PARTIDA_MS:
                 return "fim", placar
             
-        #eventos (fechar, sair, pular e chutar)
+        #eventos (fechar, pausar, pular e chutar)
         chutes = []
+        quer_pausar = False
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 return "sair", placar
+            if evento.type == pygame.MOUSEBUTTONDOWN and botao_pausa.collidepoint(evento.pos):
+                quer_pausar = True
             if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_ESCAPE:
-                    functions.tocar_musica_menu()
-                    return "voltar", placar
+                    quer_pausar = True
                 if em_jogo:
                     for jogador in jogadores_humanos:
                         jogador.pular(evento.key, piso, agora)
                         atordoado = efeito_ativo(jogador, "atordoado", agora)
                         if bola_em_jogo and not atordoado and evento.key == jogador.controles["chute"]:
                             chutes.append(jogador)
+
+        #pausa: o tempo da partida e dos efeitos anda junto com a pausa para nao correr enquanto parado
+        if quer_pausar:
+            pausa, acao = menu_pausa(tela)
+            if acao == "continuar":
+                inicio += pausa
+                bola_liberada_em += pausa
+                if fim_da_partida != None:
+                    fim_da_partida += pausa
+                for jogador in jogadores:
+                    for nome in ("invertido", "rapido", "atordoado"):
+                        if jogador.efeitos[nome] > 0:
+                            jogador.efeitos[nome] += pausa
+            else:
+                functions.tocar_musica_menu()
+                return acao, placar   #"inicial" (sai da partida) ou "sair" (fecha o jogo)
 
         #jogadores e colecionaveis
         if em_jogo:
@@ -608,6 +667,7 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         for imagem, area in campo["gols_desenho"]:
             tela.blit(imagem, area)
         desenhar_placar(tela, fontes, placar, tempo_restante)
+        desenhar_botao_pausa(tela, botao_pausa, pygame.mouse.get_pos())
         tela.blit(painel_jogador_1, area_painel_1)
         tela.blit(painel_jogador_2, area_painel_2)
         for jogador in jogadores:

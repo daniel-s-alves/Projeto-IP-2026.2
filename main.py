@@ -68,6 +68,8 @@ while tela_atual != "sair":
             tela_atual = "sair"
         elif resposta == "voltar":
             tela_atual = "mapas"
+        elif resposta == "inicial":
+            tela_atual = "inicial"
         elif resposta == "fim":
             tela_atual = "resultado"   
 
