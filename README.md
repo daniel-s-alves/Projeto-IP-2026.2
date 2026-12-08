@@ -98,41 +98,41 @@ Projeto-IP-2026.2
 ## 4.📸 Capturas de Tela:
 **Tela Inicial:**
 
-![Tela Inicial](prints_do_jogo/tela_inicial.png)
+<img width="1390" height="868" alt="image" src="https://github.com/user-attachments/assets/7e7e726c-aa4f-4ed4-a313-9b15f9ebf1db" />
 
 **Escolha de Personagens (1 jogador):**
 
-![Escolha de Personagens 1 jogador](prints_do_jogo/personagens_1p.png)
+<img width="1390" height="868" alt="image" src="https://github.com/user-attachments/assets/d9cfeaa6-b324-4399-9394-a1db45779661" />
 
 **Escolha de Personagens (2 jogadores):**
 
-![Escolha de Personagens 2 jogadores](prints_do_jogo/personagens_2p.png)
+<img width="1388" height="868" alt="image" src="https://github.com/user-attachments/assets/4632eb0e-9df8-4ad7-9792-89007cba99cb" />
 
 **Escolha de Mapa:**
 
-![Escolha de Mapa](prints_do_jogo/mapas.png)
+<img width="1390" height="868" alt="image" src="https://github.com/user-attachments/assets/4aeb9e1b-fd0a-4bc6-a38c-d703315ec1f6" />
 
 **Gameplay:**
 
-![Gameplay](prints_do_jogo/partida.png)
+<img width="1391" height="868" alt="image" src="https://github.com/user-attachments/assets/f63dfec9-3622-4872-8566-c0bb19759ef2" />
 
 **Menu de Pausa:**
 
-![Pausa](prints_do_jogo/pausa.png)
+<img width="1389" height="868" alt="image" src="https://github.com/user-attachments/assets/000daa96-4b3d-4956-a62d-831411fd8dc3" />
 
 **Loja de Skins:**
 
-![Loja](prints_do_jogo/loja.png)
+<img width="1389" height="868" alt="image" src="https://github.com/user-attachments/assets/7837637e-65ab-4772-a891-43d0a09ea505" />
 
-![Compra de Skin](prints_do_jogo/compra.png)
+<img width="1387" height="868" alt="image" src="https://github.com/user-attachments/assets/582e4a92-f28f-4ef0-82d1-628872768dab" />
 
 **Tela de Vitória:**
 
-![Vitória](prints_do_jogo/vitoria.png)
+<img width="1390" height="868" alt="image" src="https://github.com/user-attachments/assets/5362881e-91ea-467f-9c89-7d3a5b253407" />
 
 **Tela de Empate:**
 
-![Empate](prints_do_jogo/empate.png)
+<img width="1393" height="868" alt="image" src="https://github.com/user-attachments/assets/81558feb-3288-4c14-a5ca-53662b5a8ff3" />
 
 ## 5.🛠 Ferramentas, bibliotecas e frameworks utilizados:
 * **Python 3.**
