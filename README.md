@@ -114,7 +114,7 @@ Projeto-IP-2026.2
 
 **Gameplay:**
 
-<img width="1391" height="868" alt="image" src="https://github.com/user-attachments/assets/f63dfec9-3622-4872-8566-c0bb19759ef2" />
+<img width="1066" height="663" alt="image" src="https://github.com/user-attachments/assets/08103c9d-e70d-423b-83e2-8fb57d56a6b5" />
 
 **Menu de Pausa:**
 
