@@ -477,15 +477,37 @@ def montar_campo(largura, altura, mapa):
     }
 
 
-def desenhar_placar(tela, fontes, placar, tempo_restante):
-    caixa = pygame.Rect(0, 0, 152, 88)
-    caixa.midtop = (tela.get_width() // 2, 18)
-    pygame.draw.rect(tela, (25, 25, 25), caixa, border_radius=8)
-    texto = fontes[0].render(f"{placar['jogador_1']} a {placar['jogador_2']}", True, (255, 255, 255))
-    tela.blit(texto, texto.get_rect(midtop=(caixa.centerx, caixa.top + 8)))
-    texto = fontes[1].render(f"{tempo_restante:02d}s", True, (255, 210, 90))
-    tela.blit(texto, texto.get_rect(midbottom=(caixa.centerx, caixa.bottom - 8)))
+def desenhar_placar(tela, fontes, placar, tempo_restante, retratos):
+    azul = (25, 24, 76)
+    creme = (248, 239, 220)
+    amarelo = (255, 219, 85)
 
+    caixa = pygame.Rect(0, 18, 230, 54)
+    caixa.centerx = tela.get_width() // 2
+
+    # Dois retângulos sobrepostos formam os cantos em degraus.
+    pygame.draw.rect(tela, azul, caixa.inflate(-12, 0))
+    pygame.draw.rect(tela, azul, caixa.inflate(0, -12))
+
+    interior = caixa.inflate(-8, -8)
+    pygame.draw.rect(tela, creme, interior.inflate(-8, 0))
+    pygame.draw.rect(tela, creme, interior.inflate(0, -8))
+
+    faixa_tempo = pygame.Rect(0, 0, 76, 34)
+    faixa_tempo.midtop = (caixa.centerx, caixa.bottom - 4)
+    pygame.draw.rect(tela, azul, faixa_tempo, border_radius=5)
+
+    gols = fontes[0].render(
+        f"{placar['jogador_1']} × {placar['jogador_2']}", True, azul
+    )
+    tela.blit(gols, gols.get_rect(center=caixa.center))
+
+    esquerda, direita = retratos
+    tela.blit(esquerda, esquerda.get_rect(center=(caixa.left + 33, caixa.centery)))
+    tela.blit(direita, direita.get_rect(center=(caixa.right - 33, caixa.centery)))
+
+    tempo = fontes[1].render(f"{tempo_restante:02d}s", True, amarelo)
+    tela.blit(tempo, tempo.get_rect(center=faixa_tempo.center))
 
 #---------------- MENU DE PAUSA ----------------
 def menu_pausa(tela):
@@ -536,6 +558,20 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         Jogador(jogador1, CONTROLES_JOGADOR_1, largura // 4, piso, virar=False),
         Jogador(jogador2, CONTROLES_JOGADOR_2, 3 * largura // 4, piso, virar=True),
     )
+    retratos = []
+    for jogador in jogadores:
+        sprite = jogador.imagens[jogador.direcao_inicial][0]
+        largura_sprite, altura_sprite = sprite.get_size()
+        altura_cabeca = round(altura_sprite * PROPORCAO_CABECA)
+        cabeca = sprite.subsurface((0, 0, largura_sprite, altura_cabeca))
+
+        escala = min(42 / largura_sprite, 42 / altura_cabeca)
+        tamanho = (
+            round(largura_sprite * escala),
+            round(altura_cabeca * escala),
+        )
+        retratos.append(pygame.transform.scale(cabeca, tamanho))
+
     #no modo 1P o jogador 2 e controlado pelo computador
     npc = NPC(jogadores[1]) if contra_npc else None
     jogadores_humanos = jogadores[:1] if npc else jogadores
@@ -665,7 +701,7 @@ def tela_partida(tela, jogador1, jogador2, mapa_escolhido, contadores_colecionav
         tela.blit(campo["fundo"], (0, 0))
         for imagem, area in campo["gols_desenho"]:
             tela.blit(imagem, area)
-        desenhar_placar(tela, fontes, placar, tempo_restante)
+        desenhar_placar(tela, fontes, placar, tempo_restante, retratos)
         desenhar_botao_pausa(tela, botao_pausa, pygame.mouse.get_pos())
         tela.blit(painel_jogador_1, area_painel_1)
         tela.blit(painel_jogador_2, area_painel_2)
