@@ -2,7 +2,7 @@
 
 ## 1.📖 Sinopse:
 
-**Bola rolando no Centro de Informática! CInCabeçada! é um jogo de futebol 2D no estilo "cabeção", em que dois jogadores de cabeça gigante se enfrentam em partidas de 90 segundos. Dá pra jogar contra um amigo no mesmo teclado ou encarar o NPC no modo 1 jogador. Escolha seu personagem, escolha o campo (dos Aflitos ao CIn, passando por uma quadra de rua bem raiz) e use chute, pulo e cabeçada pra balançar a rede. No meio da partida aparecem três colecionáveis bem pernambucanos: uma lata de Pitu que deixa quem pegou "bêbado" e com os controles trocados, um Red Bull que dobra a velocidade e uma luva de boxe que deixa o outro tonto. E o que você junta nas partidas serve pra comprar skins novas na loja. Vai encarar ?**
+**Bola rolando no Centro de Informática! CInCabeçada! é um jogo de futebol 2D no estilo "cabeção", em que dois jogadores de cabeça gigante se enfrentam em partidas de 90 segundos. Dá pra jogar contra um amigo no mesmo teclado ou encarar o NPC no modo 1 jogador. Escolha seu personagem, escolha o campo (dos Aflitos ao CIn, passando por uma quadra de rua bem raiz) e use chute, pulo e cabeçada pra balançar a rede. No meio da partida aparecem três colecionáveis bem pernambucanos: uma lata de Pitu que deixa quem pegou "bêbado" e com os controles trocados, um Red Bull que dobra a velocidade e uma luva de boxe que deixa o outro tonto. E o que você junta nas partidas serve pra comprar skins novas na loja. Vai encarar?**
 
 ## 2.🚹 Participantes:
 * Guilherme Madruga Batista Nobrega
