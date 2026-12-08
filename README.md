@@ -118,7 +118,7 @@ Projeto-IP-2026.2
 
 **Menu de Pausa:**
 
-<img width="1389" height="868" alt="image" src="https://github.com/user-attachments/assets/000daa96-4b3d-4956-a62d-831411fd8dc3" />
+<img width="1066" height="689" alt="image" src="https://github.com/user-attachments/assets/67d25572-1539-4f43-8cf3-b700669b037c" />
 
 **Loja de Skins:**
 
